@@ -2,6 +2,42 @@ import streamlit as st
 import sqlite3
 from datetime import datetime
 
+# ---- LOGIN ZAŠTITA ----
+# Korisnici i lozinke
+users = {
+    "mirnes": "1234",
+    "direktor": "firma2025"
+}
+
+# Provera da li je korisnik već prijavljen
+if "logged_in" not in st.session_state:
+    st.session_state["logged_in"] = False
+    st.session_state["username"] = ""
+
+# Ako nije prijavljen, prikaži login formu
+if not st.session_state["logged_in"]:
+    st.sidebar.title("🔐 Prijava")
+    username = st.sidebar.text_input("Korisničko ime")
+    password = st.sidebar.text_input("Lozinka", type="password")
+
+    if username in users and users[username] == password:
+        st.session_state["logged_in"] = True
+        st.session_state["username"] = username
+        st.sidebar.success(f"✅ Dobrodošao, {username}!")
+        st.rerun()
+    elif username or password:
+        st.sidebar.error("❌ Pogrešno korisničko ime ili lozinka.")
+        st.stop()
+    else:
+        st.stop()
+else:
+    # Ako je prijavljen, prikaži status i dugme za odjavu
+    st.sidebar.success(f"👋 Prijavljen kao: {st.session_state['username']}")
+    if st.sidebar.button("🚪 Odjavi se"):
+        st.session_state.clear()
+        st.rerun()
+
+
 DB_PATH = "zarade.db"
 PROCENAT_RADNIKA = 0.20
 
